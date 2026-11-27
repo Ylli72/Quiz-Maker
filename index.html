@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Arena — Made by Ylli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090717;
+      --surface: rgba(20, 17, 46, 0.86);
+      --surface-light: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #7c3aed;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #e11d48;
+      --blue: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 15%, #1e124a 0%, transparent 45%),
+                  radial-gradient(circle at 85% 85%, #0e344d 0%, transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      animation: orbMove 18s infinite alternate ease-in-out;
+    }
+
+    .orb-a { width: 380px; height: 380px; background: #7c3aed; top: -100px; left: -80px; }
+    .orb-b { width: 420px; height: 420px; background: #06b6d4; bottom: -120px; right: -80px; animation-delay: -6s; }
+    .orb-c { width: 260px; height: 260px; background: #ec4899; top: 45%; left: 50%; animation-delay: -11s; }
+
+    @keyframes orbMove {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, -35px) scale(1.15); }
+    }
+
+    .floating-item {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.08);
+      font-weight: 800;
+      user-select: none;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.14; }
+      85% { opacity: 0.14; }
+      100% { transform: translateY(-15vh) rotate(360deg); opacity: 0; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1080px;
+      margin: auto;
+      padding: 24px 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      animation: panelReveal 0.35s ease;
+    }
+
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    /* HOME */
+    .hero-section { text-align: center; max-width: 840px; margin: auto; }
+    .hero-tag {
+      display: inline-flex;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #67e8f9;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 14px;
+      background: linear-gradient(120deg, #ffffff 20%, #a5b4fc 60%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { color: #cbd5e1; font-size: 1.02rem; line-height: 1.65; max-width: 650px; margin: 0 auto 24px; }
+
+    .use-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; text-align: left; }
+    .use-card { background: var(--surface-light); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .use-card h4 { font-size: 0.96rem; margin-bottom: 6px; }
+    .use-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+    .about-panel {
+      text-align: left;
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+    }
+    .about-panel h3 { font-size: 0.92rem; color: #c4b5fd; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .about-panel p { color: #e2e8f0; font-size: 0.94rem; line-height: 1.6; }
+
+    .btn-start {
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      color: #fff;
+      border: none;
+      padding: 16px 50px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      border-radius: 16px;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      box-shadow: 0 12px 32px rgba(124, 58, 237, 0.45);
+      transition: transform 0.2s ease;
+    }
+    .btn-start:hover { transform: translateY(-2px); }
+
+    /* AUTH */
+    .auth-container { max-width: 480px; margin: auto; }
+    .auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .auth-tab {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-light);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .auth-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .rule-hint {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      color: #67e8f9;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #a5b4fc;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 10px;
+    }
+
+    /* HUB */
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #67e8f9;
+    }
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-light);
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .room-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+    }
+    .code-6 { font-size: 1.7rem; font-weight: 800; letter-spacing: 6px; color: #67e8f9; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    label.field-label { display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(9, 7, 23, 0.85);
+      color: #fff;
+      font-size: 0.93rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--cyan); }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: #fff;
+      transition: 0.15s;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); }
+    .btn-cyan { background: #0891b2; }
+    .btn-green { background: var(--green); }
+    .btn-pink { background: var(--pink); }
+    .btn-amber { background: var(--amber); }
+    .btn-red { background: var(--red); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; }
+
+    /* IKONAT E LOJTARËVE */
+    .avatar-picker { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+    .avatar-choice {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .avatar-choice.picked { border-color: #67e8f9; background: rgba(6, 182, 212, 0.25); transform: scale(1.08); }
+
+    /* TIK ✓ / ✗ (PA IKONË TË LAKUAR) */
+    .mark-box {
+      background: rgba(9, 7, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .mark-selector-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mark-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .mark-chip.active { background: rgba(6, 182, 212, 0.22); border-color: var(--cyan); color: #67e8f9; }
+    .mark-circle-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mark-circle-btn.active-mark { background: rgba(22, 163, 74, 0.28); border-color: #4ade80; }
+    .mark-circle-btn.active-x { background: rgba(225, 29, 72, 0.28); border-color: #fb7185; }
+
+    .option-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(9, 7, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+      margin-bottom: 10px;
+    }
+    .option-editor-row input[type="text"] { margin-bottom: 0; border: none; background: transparent; padding: 8px 4px; }
+    .circle-check {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .circle-check.multi-shape { border-radius: 7px; }
+    .circle-check.checked { background: var(--green); border-color: #4ade80; }
+    .circle-check.checked::after { content: "✓"; color: #fff; font-weight: 800; font-size: 0.9rem; }
+
+    .saved-q-list {
+      background: rgba(9, 7, 23, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .saved-q-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .saved-q-item:hover { border-color: var(--cyan); }
+    .saved-q-item.editing { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+
+    /* PAUZA 30 SEKONDA KUR BIE LIDHJA / WI-FI */
+    .disconnect-banner {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid #f59e0b;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* TABELA E RENDITJES (1, 2, 3, 4, 5...) */
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: rgba(9, 7, 23, 0.72);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .leaderboard-table th, .leaderboard-table td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.92rem;
+    }
+    .leaderboard-table th { background: rgba(124, 58, 237, 0.25); color: #e9d5ff; font-weight: 800; }
+    .leaderboard-table tr:last-child td { border-bottom: none; }
+    .rank-badge { display: inline-block; min-width: 28px; text-align: center; padding: 3px 8px; border-radius: 8px; font-weight: 800; background: rgba(255, 255, 255, 0.1); }
+    .r1 { background: #facc15; color: #111; }
+    .r2 { background: #cbd5e1; color: #111; }
+    .r3 { background: #d97706; color: #fff; }
+
+    /* PODIUMI (6-7 SEKONDA) */
+    .podium-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 14px;
+      height: 190px;
+      margin: 22px 0;
+    }
+    .podium-step {
+      width: 125px;
+      border-radius: 14px 14px 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 12px 8px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .step-1 { height: 175px; background: linear-gradient(180deg, #facc15, #ca8a04); color: #111; }
+    .step-2 { height: 135px; background: linear-gradient(180deg, #e2e8f0, #94a3b8); color: #111; }
+    .step-3 { height: 105px; background: linear-gradient(180deg, #f59e0b, #b45309); color: #fff; }
+
+    /* LOJA */
+    .game-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-weight: 700; margin-bottom: 10px; }
+    .timer-track { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+    .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #06b6d4, #ec4899); transition: width 0.2s linear; }
+    .question-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .answers-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .answer-tile {
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .answer-tile:hover { transform: translateY(-2px); }
+    .answer-tile.selected { border-color: #fff; box-shadow: 0 0 18px rgba(255,255,255,0.4); }
+    .answer-tile.dimmed { opacity: 0.45; pointer-events: none; }
+    .answer-tile.correct-outline { border-color: #4ade80; opacity: 1 !important; }
+
+    .c0 { background: var(--red); }
+    .c1 { background: var(--blue); }
+    .c2 { background: var(--amber); }
+    .c3 { background: var(--green); }
+
+    footer { position: relative; z-index: 2; text-align: center; padding: 16px; font-size: 0.9rem; color: var(--muted); }
+    footer strong { color: #f8fafc; }
+
+    @media (max-width: 768px) {
+      .use-grid, .grid-2, .grid-3, .grid-4, .answers-grid { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-canvas" id="bg-canvas">
+    <div class="glow-orb orb-a"></div>
+    <div class="glow-orb orb-b"></div>
+    <div class="glow-orb orb-c"></div>
+  </div>
+
+  <div class="container">
+
+    <!-- ================= 1. HOME ================= -->
+    <section id="screen-home" class="card hero-section">
+      <div class="hero-tag">⚡ Platformë Moderne për Kuize & Mësim</div>
+      <h1 class="hero-title">Mëso, Krijo dhe Garo në Kohë Reale</h1>
+      <p class="hero-sub">
+        Zgjidh klasën dhe lëndën me pyetje random, ose krijo kuizin tënd me opsione, True/False ose Type Answer, ruaje projektin dhe garo në Host Live me kod 6-shifror.
+      </p>
+
+      <div class="use-grid">
+        <div class="use-card">
+          <h4>🎓 Klasa 1–12 & Universitet</h4>
+          <p>Lëndë të ndara sipas klasës me pyetje random çdo herë që nis kuizin.</p>
+        </div>
+        <div class="use-card">
+          <h4>⌨️ Type Answer & Opsione</h4>
+          <p>Krijo pyetje me zgjedhje, True/False ose shkrim të lirë ku vendos vetë përgjigjet e lejuara.</p>
+        </div>
+        <div class="use-card">
+          <h4>🔄 Rejoin & 30s Pauzë</h4>
+          <p>Lejo ose mos lejo Rejoin; nëse bie Wi-Fi, loja pret deri 30s dhe vetëm Host-i mund të bëjë Resume.</p>
+        </div>
+      </div>
+
+      <div class="about-panel">
+        <h3>About Us — Për çfarë përdoret?</h3>
+        <p>
+          Platformë për nxënës, studentë dhe gara të shpejta: përsërit lëndë shkollore e teknike, krijo kuize personale, menaxho dhomën Live me Kick dhe shiko podiumin me renditje.
+        </p>
+      </div>
+
+      <button class="btn-start" onclick="goToAuthPage()">START</button>
+    </section>
+
+    <!-- ================= 2. LOGIN / REGJISTROHU / FORGOT / GUEST ================= -->
+    <section id="screen-auth" class="card hidden">
+      <div class="auth-container">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+          <h2>Hyr në Llogari</h2>
+          <button class="btn btn-ghost" onclick="showScreen('screen-home')">← Home</button>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tab-auth-login" class="auth-tab active" onclick="setAuthView('login')">Login</button>
+          <button id="tab-auth-signup" class="auth-tab" onclick="setAuthView('signup')">Regjistrohu</button>
+          <button id="tab-auth-guest" class="auth-tab" onclick="enterAsGuest()">Guest</button>
+        </div>
+
+        <div id="view-login">
+          <label class="field-label">Username</label>
+          <input id="login-user" type="text" placeholder="psh. Ylli123" />
+          <label class="field-label">Fjalëkalimi</label>
+          <input id="login-pass" type="password" placeholder="Shkruaj fjalëkalimin" />
+          <button class="btn btn-primary" style="width:100%; padding:13px; font-size:1rem;" onclick="handleLogin()">
+            Kyçu dhe Vazhdo →
+          </button>
+          <div style="text-align:center;">
+            <button type="button" class="link-btn" onclick="setAuthView('forgot')">Forgot Password (Ndrysho me Username)</button>
+          </div>
+        </div>
+
+        <div id="view-signup" class="hidden">
+          <div class="rule-hint">
+            📌 Shkronja e parë kthehet automatikisht e madhe dhe emri duhet të ketë <strong>të paktën 3 numra</strong> (psh. <strong>Ylli123</strong>).
+          </div>
+          <label class="field-label">Zgjidh Emrin</label>
+          <input id="signup-user" type="text" placeholder="psh. Ylli123" oninput="autoCapitalizeFirstLetter(this)" />
+          <label class="field-label">Fjalëkalimi</label>
+          <input id="signup-pass" type="password" placeholder="Krijo fjalëkalimin" />
+          <button class="btn btn-green" style="width:100%; padding:13px; font-size:1rem;" onclick="handleSignup()">
+            Regjistrohu & Vazhdo →
+          </button>
+        </div>
+
+        <div id="view-forgot" class="hidden">
+          <div class="rule-hint">
+            🔑 Shkruaj <strong>Username</strong>-in tënd dhe vendos një fjalëkalim të ri.
+          </div>
+          <label class="field-label">Username</label>
+          <input id="forgot-user" type="text" placeholder="psh. Ylli123" />
+          <label class="field-label">Fjalëkalimi i ri</label>
+          <input id="forgot-new-pass" type="password" placeholder="Fjalëkalimi i ri" />
+          <button class="btn btn-cyan" style="width:100%; padding:13px;" onclick="handleForgotPassword()">
+            Ruaj Fjalëkalimin e Ri
+          </button>
+          <div style="text-align:center;">
+            <button type="button" class="link-btn" onclick="setAuthView('login')">← Kthehu te Login</button>
+          </div>
+        </div>
+
+        <p id="auth-feedback" style="margin-top:14px; text-align:center; font-size:0.9rem; font-weight:600; color:#fda4af;"></p>
+      </div>
+    </section>
+
+    <!-- ================= 3. MENUJA KRYESORE ================= -->
+    <section id="screen-hub" class="card hidden">
+      <div class="top-nav">
+        <div class="tabs">
+          <button id="tab-btn-subjects" class="tab-btn active" onclick="switchHubTab('subjects')">📚 Lëndët & Klasat</button>
+          <button id="tab-btn-create" class="tab-btn" onclick="switchHubTab('create')">✍️ Create a Kahoot</button>
+          <button id="tab-btn-projects" class="tab-btn" onclick="switchHubTab('projects')">💾 Projektet</button>
+          <button id="tab-btn-live" class="tab-btn" onclick="switchHubTab('live')">👑 Host Live & Lidhu</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="hub-user-badge" class="user-pill">Guest</span>
+          <button class="btn btn-ghost" onclick="logoutToAuth()">Dil</button>
+        </div>
+      </div>
+
+      <div class="room-strip">
+        <div>
+          <div style="font-size:0.78rem; color:#94a3b8; font-weight:700;">KODI I DHOMËS (6 SHIFRA)</div>
+          <div class="code-6" id="display-room-code">000000</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span style="font-size:1.5rem;" id="my-selected-avatar-preview">⭐</span>
+          <input id="player-nickname" type="text" value="Ylli" placeholder="Emri yt" style="width:150px; margin:0;" />
+          <button class="btn btn-ghost" onclick="newRoomCode()">↻ Kod i ri</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: LËNDËT & KLASAT -->
+      <div id="hub-subjects">
+        <h2 style="margin-bottom:14px;">Zgjidh Klasën, Lëndën dhe Cilësimet</h2>
+
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div>
+            <label class="field-label">Cila klasë je?</label>
+            <select id="select-grade" onchange="updateSubjectsByGrade()" style="margin:0;">
+              <option value="1">Klasa 1</option>
+              <option value="2">Klasa 2</option>
+              <option value="3">Klasa 3</option>
+              <option value="4">Klasa 4</option>
+              <option value="5">Klasa 5</option>
+              <option value="6">Klasa 6</option>
+              <option value="7">Klasa 7</option>
+              <option value="8">Klasa 8</option>
+              <option value="9">Klasa 9</option>
+              <option value="10" selected>Klasa 10</option>
+              <option value="11">Klasa 11</option>
+              <option value="12">Klasa 12</option>
+              <option value="uni">Student i Universitetit</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Zgjidh Lëndën</label>
+            <select id="select-subject" style="margin:0;"></select>
+          </div>
+
+          <div>
+            <label class="field-label">Sa pyetje do? (Random)</label>
+            <select id="select-q-count" style="margin:0;">
+              <option value="5">5 pyetje</option>
+              <option value="10" selected>10 pyetje</option>
+              <option value="15">15 pyetje</option>
+              <option value="20">20 pyetje</option>
+              <option value="25">25 pyetje</option>
+              <option value="30">30 pyetje</option>
+              <option value="35">35 pyetje</option>
+              <option value="40">40 pyetje</option>
+              <option value="45">45 pyetje</option>
+              <option value="50">50 pyetje</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Niveli i vështirësisë</label>
+            <select id="select-difficulty" style="margin:0;">
+              <option value="Easy">Easy</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Hard">Hard</option>
+              <option value="Extreme">Extreme</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:end;">
+          <div>
+            <label class="field-label">Koha për pyetje (Sekonda)</label>
+            <select id="select-seconds-subject" style="margin:0;">
+              <option value="5">5 sekonda</option>
+              <option value="10">10 sekonda</option>
+              <option value="15" selected>15 sekonda</option>
+              <option value="20">20 sekonda</option>
+              <option value="25">25 sekonda</option>
+              <option value="30">30 sekonda</option>
+              <option value="35">35 sekonda</option>
+              <option value="40">40 sekonda</option>
+              <option value="45">45 sekonda</option>
+              <option value="50">50 sekonda</option>
+              <option value="55">55 sekonda</option>
+              <option value="60">60 sekonda</option>
+            </select>
+          </div>
+
+          <button class="btn btn-green" style="height:44px; font-size:1rem;" onclick="startSubjectQuiz()">
+            🚀 Nise Kuizin e Lëndës
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: CREATE A KAHOOT (ME TYPE ANSWER + OPSIONE + TF + SAVE VETËM) -->
+      <div id="hub-create" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2>Create a Kahoot by You</h2>
+          <span id="edit-mode-badge" class="hidden" style="background:#f59e0b; color:#000; padding:4px 12px; border-radius:999px; font-size:0.8rem; font-weight:800;">
+            Duke ndryshuar pyetjen...
+          </span>
+        </div>
+
+        <div class="mark-box">
+          <label class="field-label">Lënda dhe Tema (Shkruaj ose qarko me ✓ / ✗):</label>
+          <div class="mark-selector-row">
+            <button type="button" id="chip-check" class="mark-chip active" onclick="setMarkStyle('check')">✓ Tik</button>
+            <button type="button" id="chip-cross" class="mark-chip" onclick="setMarkStyle('cross')">✗ X</button>
+          </div>
+
+          <div class="grid-2" style="align-items:center;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button type="button" id="subject-mark-circle" class="mark-circle-btn active-mark" onclick="toggleSubjectMark()">
+                <span id="subject-mark-icon">✓</span>
+              </button>
+              <input id="custom-subject-input" type="text" placeholder="Lënda (opsionale)" style="margin:0;" />
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button type="button" id="topic-mark-circle" class="mark-circle-btn active-mark" onclick="toggleTopicMark()">
+                <span id="topic-mark-icon">✓</span>
+              </button>
+              <input id="custom-topic-input" type="text" placeholder="Tema (opsionale)" style="margin:0;" />
+            </div>
+          </div>
+        </div>
+
+        <label class="field-label">Pyetja</label>
+        <input id="c-question-input" type="text" placeholder="Shkruaj pyetjen..." />
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">Lloji i pyetjes</label>
+            <select id="c-type-select" onchange="handleCreateTypeChange()" style="margin:0;">
+              <option value="mcq">Multiple Choice (4 Opsione)</option>
+              <option value="tf">True / False</option>
+              <option value="type_answer">Type Answer (Shkruaj përgjigjen)</option>
+            </select>
+          </div>
+
+          <div id="multi-mode-wrap">
+            <label class="field-label">Mënyra e përgjigjes</label>
+            <select id="c-multi-select" onchange="handleMultiModeChange()" style="margin:0;">
+              <option value="single">Një përgjigje e saktë</option>
+              <option value="multi">Lejo shumë përgjigje të sakta</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Sekondat për pyetje</label>
+            <select id="c-seconds-select" style="margin:0;">
+              <option value="5">5 sekonda</option>
+              <option value="10">10 sekonda</option>
+              <option value="15" selected>15 sekonda</option>
+              <option value="20">20 sekonda</option>
+              <option value="25">25 sekonda</option>
+              <option value="30">30 sekonda</option>
+              <option value="35">35 sekonda</option>
+              <option value="40">40 sekonda</option>
+              <option value="45">45 sekonda</option>
+              <option value="50">50 sekonda</option>
+              <option value="55">55 sekonda</option>
+              <option value="60">60 sekonda</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- OPSIONET ME RRUMULLAK -->
+        <div id="c-options-section">
+          <label class="field-label">Opsionet (Kliko rrethin për përgjigjen e saktë):</label>
+          <div id="c-options-container"></div>
+        </div>
+
+        <!-- TYPE ANSWER: HOSTI SHKRUAN PËRGJIGJET E LEJUARA -->
+        <div id="c-type-answer-section" class="hidden">
+          <label class="field-label">Përgjigjet e lejuara (ndaji me presje `,` — p.sh. `Paris, Parisi`):</label>
+          <input id="c-accepted-answers-input" type="text" placeholder="Shkruaj përgjigjet e sakta të lejuara..." />
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <button id="btn-save-q" class="btn btn-cyan" onclick="saveCustomQuestion()">+ Shto Pyetjen</button>
+          <button id="btn-cancel-edit" class="btn btn-ghost hidden" onclick="resetCreateForm()">Anulo</button>
+        </div>
+
+        <div class="saved-q-list" id="saved-questions-list">
+          <span style="color:var(--muted); font-size:0.9rem;">Nuk ka pyetje ende.</span>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <button class="btn btn-amber" style="padding:14px; font-size:0.98rem;" onclick="saveProjectOnly()">
+            💾 Save
+          </button>
+          <button class="btn btn-green" style="padding:14px; font-size:0.98rem;" onclick="launchCustomCreatedQuiz()">
+            ▶ Nise Kuizin Tënd
+          </button>
+        </div>
+        <p id="save-only-feedback" style="margin-top:8px; font-size:0.86rem; color:#86efac; font-weight:600;"></p>
+      </div>
+
+      <!-- TAB 3: PROJEKTET E RUAJTURA -->
+      <div id="hub-projects" class="hidden">
+        <h2 style="margin-bottom:8px;">Projektet e Ruajtura</h2>
+        <p id="projects-info-text" style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;"></p>
+        <div class="saved-q-list" id="user-projects-list" style="max-height:280px;"></div>
+      </div>
+
+      <!-- TAB 4: HOST LIVE (ME ALLOW/DON'T ALLOW REJOIN + KICK + START) -->
+      <div id="hub-live" class="hidden">
+        <div class="grid-2">
+          <div style="background:rgba(9,7,23,0.65); border:1px solid var(--border); border-radius:16px; padding:18px;">
+            <h3 style="margin-bottom:6px; color:#67e8f9;">👑 Host Live Room</h3>
+            <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+              Kodi: <strong><span id="live-room-code-text">000000</span></strong> • Lojtarët e lidhur live:
+            </p>
+
+            <label class="field-label">Politika e Rikthimit (Rejoin)</label>
+            <select id="rejoin-policy-select" onchange="broadcastRejoinPolicy()" style="margin-bottom:12px;">
+              <option value="allow">Allow Rejoin (Lejo rikthimin në lojë)</option>
+              <option value="disallow">Don't Allow Rejoin (Mos lejo rikthimin)</option>
+            </select>
+
+            <div id="host-players-list" class="saved-q-list" style="max-height:190px; margin-top:0;"></div>
+
+            <button class="btn btn-green" style="width:100%; padding:13px;" onclick="hostStartLiveSession()">
+              🚀 Nis Kuizin Live
+            </button>
+          </div>
+
+          <div style="background:rgba(9,7,23,0.65); border:1px solid var(--border); border-radius:16px; padding:18px; text-align:center;">
+            <h3 style="margin-bottom:6px; color:#f472b6;">🔗 Lidhu me Kod & Zgjidh Ikonën</h3>
+            <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+              Zgjidh ikonen tënde (yll, diell, lule, bletë, etj.) dhe lidhu:
+            </p>
+
+            <div class="avatar-picker" id="avatar-picker"></div>
+
+            <input id="join-code-field" type="text" maxlength="6" placeholder="Kodi 6-shifror" style="text-align:center; font-size:1.2rem; letter-spacing:4px; font-weight:800;" />
+            <input id="join-name-field" type="text" placeholder="Emri yt..." />
+            <button class="btn btn-pink" style="width:100%; padding:12px;" onclick="joinRoomWithAvatar()">Lidhu / Rejoin</button>
+            <p id="join-feedback-msg" style="margin-top:10px; color:#67e8f9; font-size:0.86rem; font-weight:600;"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. EKRANI I LOJËS ================= -->
+    <section id="screen-game" class="card hidden">
+      <div class="game-header">
+        <span id="game-title-label">Lënda • Niveli</span>
+        <span id="game-progress-label">Pyetja 1 / 10</span>
+        <span id="game-timer-label" style="color:#67e8f9;">15s</span>
+        <span id="game-score-label">Pikët: 0</span>
+      </div>
+
+      <div class="timer-track">
+        <div class="timer-fill" id="game-timer-bar"></div>
+      </div>
+
+      <!-- BANERI I PAUZËS 30 SEKONDA KUR BIE WI-FI (VETËM HOSTI KA RESUME) -->
+      <div id="disconnect-pause-banner" class="disconnect-banner hidden">
+        <div>
+          <strong style="color:#fcd34d;">⚠️ U shkëput lidhja / Wi-Fi!</strong>
+          <div style="font-size:0.86rem; color:#fde68a;">
+            Pyetja/përgjigjja u mbyll për të pritur deri në <span id="pause-countdown-sec">30</span>s...
+          </div>
+        </div>
+        <button id="btn-host-resume" class="btn btn-green hidden" onclick="hostResumeWithoutWaiting()">
+          ▶ Resume Game (Pa pritur)
+        </button>
+      </div>
+
+      <div class="question-card" id="game-q-text">Pyetja...</div>
+
+      <div id="game-multi-hint" class="hidden" style="text-align:center; color:#fcd34d; font-size:0.88rem; font-weight:700; margin-bottom:12px;">
+        ⚡ Zgjidh të gjitha përgjigjet e sakta dhe kliko "Konfirmo"
+      </div>
+
+      <div class="answers-grid" id="game-answers-grid"></div>
+
+      <!-- INPUTI PËR TYPE ANSWER -->
+      <div id="game-type-answer-box" class="hidden" style="max-width:480px; margin:12px auto 0; text-align:center;">
+        <input id="type-answer-input" type="text" placeholder="Shkruaj përgjigjen tënde këtu..." style="text-align:center; font-size:1.05rem;" />
+        <button id="btn-submit-typed" class="btn btn-cyan" style="width:100%; padding:12px;" onclick="submitTypedAnswer()">
+          Dërgo Përgjigjen
+        </button>
+      </div>
+
+      <div style="text-align:center; margin-top:14px;">
+        <button id="btn-confirm-multi" class="btn btn-cyan hidden" onclick="confirmMultiAnswer()">✓ Konfirmo Përgjigjet</button>
+      </div>
+
+      <div id="game-result-banner" style="text-align:center; margin-top:14px; font-weight:700; min-height:24px;"></div>
+
+      <!-- TABELA E RENDITJES (1, 2, 3, 4, 5...) PAS ÇDO PYETJEJE -->
+      <div id="post-question-standings" class="hidden" style="margin-top:18px;">
+        <h3 style="font-size:1rem; color:#67e8f9; margin-bottom:6px;">📊 Tabela e Renditjes (1, 2, 3, 4, 5...)</h3>
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Vendi</th>
+              <th>Ikona</th>
+              <th>Lojtari</th>
+              <th>Pikët</th>
+            </tr>
+          </thead>
+          <tbody id="standings-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:20px;">
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" onclick="openHubScreen()">Dil te Menytë</button>
+          <button class="btn btn-amber" onclick="simulateNetworkDrop()">📡 Testo Rënien e Wi-Fi (30s)</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-host-skip" class="btn btn-ghost" onclick="advanceQuestion()">Kalon Pyetjen →</button>
+          <button id="btn-next-question" class="btn btn-primary hidden" onclick="advanceQuestion()">Pyetja tjetër →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. PODIUMI (6-7 SEKONDA) & REZULTATI ================= -->
+    <section id="screen-end" class="card hidden" style="text-align:center; max-width:680px; margin:auto;">
+      <div class="hero-tag">🏆 Podiumi • Mbyllet pas <span id="podium-timer-sec">7</span>s</div>
+      <h1 style="margin-bottom:8px;">Podiumi Final</h1>
+      <p id="end-summary" style="color:#cbd5e1; margin-bottom:10px;"></p>
+
+      <div class="podium-stage" id="podium-stage"></div>
+
+      <table class="leaderboard-table" style="margin-bottom:20px;">
+        <thead>
+          <tr>
+            <th>Vendi</th>
+            <th>Ikona</th>
+            <th>Lojtari</th>
+            <th>Pikët</th>
+          </tr>
+        </thead>
+        <tbody id="final-standings-tbody"></tbody>
+      </table>
+
+      <button class="btn btn-green" style="padding:13px 28px;" onclick="openHubScreen()">Kthehu te Menytë</button>
+    </section>
+
+  </div>
+
+  <footer>
+    Made by <strong>Ylli</strong>
+  </footer>
+
+  <script>
+    // SFONDI
+    const bgCanvas = document.getElementById("bg-canvas");
+    const symbols = ["⭐", "☀️", "🌸", "🐝", "▲", "◆", "●", "■"];
+    for (let i = 0; i < 18; i++) {
+      const span = document.createElement("span");
+      span.className = "floating-item";
+      span.textContent = symbols[i % symbols.length];
+      span.style.left = Math.random() * 100 + "vw";
+      span.style.fontSize = (1.4 + Math.random() * 1.8) + "rem";
+      span.style.animationDuration = (14 + Math.random() * 16) + "s";
+      span.style.animationDelay = (-Math.random() * 18) + "s";
+      bgCanvas.appendChild(span);
+    }
+
+    // IKONAT
+    const PLAYER_AVATARS = ["⭐", "☀️", "🌸", "🐝", "⚡", "🚀", "👑", "🦊", "🐼", "🦋", "🔥", "🌙"];
+    let selectedAvatar = "⭐";
+
+    function renderAvatarPicker() {
+      const picker = document.getElementById("avatar-picker");
+      picker.innerHTML = PLAYER_AVATARS.map(av => `
+        <button type="button" class="avatar-choice ${selectedAvatar === av ? "picked" : ""}" onclick="selectAvatar('${av}')">${av}</button>
+      `).join("");
+      document.getElementById("my-selected-avatar-preview").textContent = selectedAvatar;
+    }
+
+    function selectAvatar(av) {
+      selectedAvatar = av;
+      renderAvatarPicker();
+      if (roomPlayers[myPlayerId]) {
+        roomPlayers[myPlayerId].avatar = av;
+        renderHostPlayersList();
+      }
+      channel.postMessage({ type: "UPDATE_AVATAR", code: roomCode, playerId: myPlayerId, avatar: av });
+    }
+
+    // LLOGARIA
+    const DB_KEY = "ylli_quiz_users_v4";
+    const ACTIVE_USER_KEY = "ylli_quiz_active_v4";
+    let currentUser = localStorage.getItem(ACTIVE_USER_KEY) || null;
+
+    function getUsersDB() { return JSON.parse(localStorage.getItem(DB_KEY) || "{}"); }
+    function saveUsersDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+    function autoCapitalizeFirstLetter(el) {
+      if (el.value.length > 0) el.value = el.value.charAt(0).toUpperCase() + el.value.slice(1);
+    }
+
+    function validateUsername(u) {
+      if (!u || u.length < 4) return "Emri duhet të ketë të paktën 4 karaktere (psh. Ylli123).";
+      if (!/^[A-ZÇË]/.test(u)) return "Shkronja e parë duhet të jetë e madhe (psh. Ylli123).";
+      if (((u.match(/\d/g) || []).length) < 3) return "Emri duhet të ketë të paktën 3 numra (psh. Ylli123).";
+      return null;
+    }
+
+    function goToAuthPage() {
+      const saved = localStorage.getItem(ACTIVE_USER_KEY);
+      if (saved && getUsersDB()[saved]) {
+        currentUser = saved;
+        openHubScreen();
+        return;
+      }
+      setAuthView("login");
+      showScreen("screen-auth");
+    }
+
+    function setAuthView(view) {
+      document.getElementById("auth-feedback").textContent = "";
+      document.getElementById("tab-auth-login").classList.toggle("active", view === "login");
+      document.getElementById("tab-auth-signup").classList.toggle("active", view === "signup");
+      document.getElementById("tab-auth-guest").classList.remove("active");
+      document.getElementById("view-login").classList.toggle("hidden", view !== "login");
+      document.getElementById("view-signup").classList.toggle("hidden", view !== "signup");
+      document.getElementById("view-forgot").classList.toggle("hidden", view !== "forgot");
+    }
+
+    function handleSignup() {
+      const raw = document.getElementById("signup-user").value.trim();
+      const username = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
+      const password = document.getElementById("signup-pass").value;
+      const err = validateUsername(username);
+      if (err) { document.getElementById("auth-feedback").textContent = err; return; }
+      if (!password || password.length < 3) { document.getElementById("auth-feedback").textContent = "Fjalëkalimi të paktën 3 karaktere."; return; }
+      const db = getUsersDB();
+      if (db[username]) { document.getElementById("auth-feedback").textContent = "Ky emër ekziston tashmë."; return; }
+      db[username] = { password, projects: [] };
+      saveUsersDB(db);
+      currentUser = username;
+      localStorage.setItem(ACTIVE_USER_KEY, username);
+      openHubScreen();
+    }
+
+    function handleLogin() {
+      const raw = document.getElementById("login-user").value.trim();
+      const username = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
+      const password = document.getElementById("login-pass").value;
+      const db = getUsersDB();
+      if (!db[username] || db[username].password !== password) {
+        document.getElementById("auth-feedback").textContent = "Emri ose fjalëkalimi nuk përputhet.";
+        return;
+      }
+      currentUser = username;
+      localStorage.setItem(ACTIVE_USER_KEY, username);
+      openHubScreen();
+    }
+
+    function handleForgotPassword() {
+      const raw = document.getElementById("forgot-user").value.trim();
+      const username = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
+      const newPass = document.getElementById("forgot-new-pass").value;
+      const db = getUsersDB();
+      if (!db[username]) { document.getElementById("auth-feedback").textContent = "Ky Username nuk u gjet."; return; }
+      if (!newPass || newPass.length < 3) { document.getElementById("auth-feedback").textContent = "Fjalëkalimi i ri të paktën 3 karaktere."; return; }
+      db[username].password = newPass;
+      saveUsersDB(db);
+      document.getElementById("auth-feedback").style.color = "#86efac";
+      document.getElementById("auth-feedback").textContent = "Fjalëkalimi u ndryshua! Kyçu tani.";
+      document.getElementById("login-user").value = username;
+      setTimeout(() => { document.getElementById("auth-feedback").style.color = "#fda4af"; setAuthView("login"); }, 1000);
+    }
+
+    function enterAsGuest() { currentUser = null; localStorage.removeItem(ACTIVE_USER_KEY); openHubScreen(); }
+    function logoutToAuth() { currentUser = null; localStorage.removeItem(ACTIVE_USER_KEY); setAuthView("login"); showScreen("screen-auth"); }
+
+    // TIK ✓ / ✗
+    let markStyle = "check";
+    let subjectMarked = true;
+    let topicMarked = true;
+
+    function setMarkStyle(style) {
+      markStyle = style;
+      document.getElementById("chip-check").classList.toggle("active", style === "check");
+      document.getElementById("chip-cross").classList.toggle("active", style === "cross");
+      updateMarkCirclesUI();
+    }
+
+    function toggleSubjectMark() { subjectMarked = !subjectMarked; updateMarkCirclesUI(); }
+    function toggleTopicMark() { topicMarked = !topicMarked; updateMarkCirclesUI(); }
+
+    function updateMarkCirclesUI() {
+      const sBtn = document.getElementById("subject-mark-circle");
+      const tBtn = document.getElementById("topic-mark-circle");
+      const sym = markStyle === "check" ? "✓" : "✗";
+      document.getElementById("subject-mark-icon").textContent = subjectMarked ? sym : "";
+      document.getElementById("topic-mark-icon").textContent = topicMarked ? sym : "";
+      sBtn.className = "mark-circle-btn " + (subjectMarked ? (markStyle === "cross" ? "active-x" : "active-mark") : "");
+      tBtn.className = "mark-circle-btn " + (topicMarked ? (markStyle === "cross" ? "active-x" : "active-mark") : "");
+    }
+
+    // LËNDËT
+    const SUBJECTS_BY_GROUP = {
+      "1-5": ["Matematikë", "Gjuhë Shqipe", "Njeriu dhe Natyra", "Shoqëria dhe Mjedisi", "Anglisht", "Edukatë Fizike", "Art Figurativ"],
+      "6-9": ["Matematikë", "Gjuhë Shqipe", "Fizikë", "Teknologji", "Histori", "Kimi", "Biologji", "Anglisht", "Gjermanisht", "Edukatë Fizike", "Art Figurativ", "Edukatë Qytetare", "Informatikë", "Muzikë"],
+      "10-12": ["Siguri Kibernetike", "Hyrje në Programim", "Fizikë", "Gjuhë Shqipe", "Matematikë", "Kimi", "Anglisht", "Gjermanisht", "Edukatë Fizike", "Baza Elektro", "Teknologji", "Histori", "Art Muzikor", "Art Figurativ", "Dizajn Grafik", "Ekonomi dhe Ndërmarrësi", "Hyrje në Multimedia", "Vizatim Teknik me CAD"],
+      "uni": ["Siguri Kibernetike & Rrjeta", "Algoritme & Programim i Avancuar", "Matematikë e Lartë", "Inxhinieri Elektrike & Elektronikë", "Ekonomi & Menaxhim"]
+    };
+
+    function updateSubjectsByGrade() {
+      const val = document.getElementById("select-grade").value;
+      const group = val === "uni" ? "uni" : (parseInt(val, 10) <= 5 ? "1-5" : (parseInt(val, 10) <= 9 ? "6-9" : "10-12"));
+      document.getElementById("select-subject").innerHTML = SUBJECTS_BY_GROUP[group].map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRandomQuestions(grade, subject, difficulty, count) {
+      const list = [];
+      const mult = difficulty === "Easy" ? 1 : difficulty === "Medium" ? 2 : difficulty === "Hard" ? 4 : 7;
+      for (let i = 0; i < count; i++) {
+        if (subject.toLowerCase().includes("matematik")) {
+          const a = (Math.floor(Math.random() * 10) + 2) * mult;
+          const b = (Math.floor(Math.random() * 9) + 1) * mult;
+          const ans = a + b;
+          const opts = shuffleArray([ans, ans + 2, Math.max(1, ans - 3), ans + 6]).map(String);
+          list.push({ type: "mcq", text: `(${subject} • ${difficulty}) Sa është ${a} + ${b}?`, options: opts, correct: [opts.indexOf(String(ans))] });
+        } else {
+          const opts = shuffleArray(["Zbatim i saktë i parimeve", "Gabim konceptual", "Jashtë temës", "Asnjëri"]);
+          list.push({ type: "mcq", text: `(${subject} • ${difficulty} #${i + 1}) Pohimi i saktë për "${subject}":`, options: opts, correct: [opts.indexOf("Zbatim i saktë i parimeve")] });
+        }
+      }
+      return list;
+    }
+
+    // STATE
+    const channel = new BroadcastChannel("ylli_quiz_v7_channel");
+    let roomCode = String(Math.floor(100000 + Math.random() * 900000));
+    let myPlayerId = "p_" + Math.random().toString(36).slice(2, 8);
+    let isHostRole = true;
+    let allowRejoin = true;
+    let roomPlayers = {}; // { id: { name, avatar, score, blocked } }
+
+    let customQuestions = [];
+    let editingIndex = -1;
+    let editorOptions = ["", "", "", ""];
+    let editorCorrectIndices = [0];
+
+    let activeQuiz = { title: "", questions: [], secondsPerQ: 15 };
+    let qPointer = 0;
+    let totalScore = 0;
+    let questionLocked = false;
+    let timerHandle = null;
+    let timeRemaining = 15;
+    let selectedMultiIndices = [];
+
+    // 30s PAUZË KUR BIE WI-FI
+    let pauseTimerHandle = null;
+    let pauseSecondsLeft = 30;
+    let isPausedForDisconnect = false;
+
+    // PODIUM 6-7s
+    let podiumTimerHandle = null;
+    let podiumSecondsLeft = 7;
+
+    function newRoomCode() {
+      roomCode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("display-room-code").textContent = roomCode;
+      document.getElementById("live-room-code-text").textContent = roomCode;
+    }
+
+    function showScreen(id) {
+      ["screen-home", "screen-auth", "screen-hub", "screen-game", "screen-end"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    }
+
+    function openHubScreen() {
+      clearInterval(timerHandle);
+      clearInterval(pauseTimerHandle);
+      clearInterval(podiumTimerHandle);
+
+      const nick = currentUser || document.getElementById("player-nickname").value.trim() || "Ylli";
+      document.getElementById("player-nickname").value = nick;
+      document.getElementById("hub-user-badge").textContent = currentUser ? `✅ ${currentUser}` : "👤 Guest";
+      document.getElementById("display-room-code").textContent = roomCode;
+      document.getElementById("live-room-code-text").textContent = roomCode;
+
+      if (!roomPlayers[myPlayerId]) {
+        roomPlayers[myPlayerId] = { name: nick, avatar: selectedAvatar, score: 0, blocked: false };
+      } else {
+        roomPlayers[myPlayerId].name = nick;
+        roomPlayers[myPlayerId].avatar = selectedAvatar;
+      }
+
+      renderAvatarPicker();
+      updateSubjectsByGrade();
+      updateMarkCirclesUI();
+      handleCreateTypeChange();
+      renderSavedProjects();
+      renderHostPlayersList();
+      showScreen("screen-hub");
+    }
+
+    function switchHubTab(tabName) {
+      ["subjects", "create", "projects", "live"].forEach(t => {
+        document.getElementById(`tab-btn-${t}`).classList.toggle("active", t === tabName);
+        document.getElementById(`hub-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      if (tabName === "projects") renderSavedProjects();
+      if (tabName === "live") renderHostPlayersList();
+    }
+
+    // CREATE
+    function handleCreateTypeChange() {
+      const type = document.getElementById("c-type-select").value;
+      const optSec = document.getElementById("c-options-section");
+      const typeAnsSec = document.getElementById("c-type-answer-section");
+      const multiWrap = document.getElementById("multi-mode-wrap");
+
+      if (type === "type_answer") {
+        optSec.classList.add("hidden");
+        multiWrap.classList.add("hidden");
+        typeAnsSec.classList.remove("hidden");
+      } else {
+        optSec.classList.remove("hidden");
+        multiWrap.classList.remove("hidden");
+        typeAnsSec.classList.add("hidden");
+        editorOptions = type === "tf" ? ["True", "False"] : ["", "", "", ""];
+        editorCorrectIndices = [0];
+        renderCreateOptionRows();
+      }
+    }
+
+    function handleMultiModeChange() {
+      const mode = document.getElementById("c-multi-select").value;
+      if (mode === "single" && editorCorrectIndices.length > 1) editorCorrectIndices = [editorCorrectIndices[0]];
+      renderCreateOptionRows();
+    }
+
+    function toggleOptionCircle(idx) {
+      const mode = document.getElementById("c-multi-select").value;
+      if (mode === "single") {
+        editorCorrectIndices = [idx];
+      } else {
+        if (editorCorrectIndices.includes(idx)) {
+          if (editorCorrectIndices.length > 1) editorCorrectIndices = editorCorrectIndices.filter(i => i !== idx);
+        } else {
+          editorCorrectIndices.push(idx);
+        }
+      }
+      renderCreateOptionRows();
+    }
+
+    function syncOptionInput(idx, val) { editorOptions[idx] = val; }
+
+    function renderCreateOptionRows() {
+      const container = document.getElementById("c-options-container");
+      const type = document.getElementById("c-type-select").value;
+      const isMulti = document.getElementById("c-multi-select").value === "multi";
+      container.innerHTML = editorOptions.map((val, idx) => {
+        const isChecked = editorCorrectIndices.includes(idx);
+        const ro = type === "tf" ? "readonly" : "";
+        return `
+          <div class="option-editor-row">
+            <div class="circle-check ${isMulti ? "multi-shape" : ""} ${isChecked ? "checked" : ""}" onclick="toggleOptionCircle(${idx})"></div>
+            <input type="text" value="${escapeHtml(val)}" placeholder="Opsioni ${idx + 1}" ${ro} oninput="syncOptionInput(${idx}, this.value)" />
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveCustomQuestion() {
+      const qText = document.getElementById("c-question-input").value.trim();
+      const type = document.getElementById("c-type-select").value;
+      const isMulti = document.getElementById("c-multi-select").value === "multi";
+      if (!qText) return alert("Shkruaj tekstin e pyetjes!");
+
+      let obj = { text: qText, type, allowMultiple: isMulti, options: [], correct: [], acceptedAnswers: [] };
+
+      if (type === "type_answer") {
+        const rawAns = document.getElementById("c-accepted-answers-input").value.trim();
+        const parsed = rawAns.split(",").map(s => s.trim()).filter(Boolean);
+        if (parsed.length === 0) return alert("Shkruaj të paktën një përgjigje të lejuar te Type Answer!");
+        obj.acceptedAnswers = parsed;
+      } else if (type === "tf") {
+        obj.options = ["True", "False"];
+        obj.correct = [...editorCorrectIndices];
+      } else {
+        editorOptions.forEach((opt, origIdx) => {
+          const clean = opt.trim();
+          if (clean) {
+            const newIdx = obj.options.length;
+            obj.options.push(clean);
+            if (editorCorrectIndices.includes(origIdx)) obj.correct.push(newIdx);
+          }
+        });
+        if (obj.options.length < 2) return alert("Shkruaj të paktën 2 opsione!");
+        if (obj.correct.length === 0) return alert("Kliko rrethin te të paktën një përgjigje e saktë!");
+      }
+
+      if (editingIndex >= 0) customQuestions[editingIndex] = obj;
+      else customQuestions.push(obj);
+
+      resetCreateForm();
+      renderSavedQuestionsList();
+    }
+
+    function editSavedQuestion(idx) {
+      const q = customQuestions[idx];
+      editingIndex = idx;
+      document.getElementById("c-question-input").value = q.text;
+      document.getElementById("c-type-select").value = q.type || "mcq";
+      document.getElementById("c-multi-select").value = q.allowMultiple ? "multi" : "single";
+      handleCreateTypeChange();
+
+      if (q.type === "type_answer") {
+        document.getElementById("c-accepted-answers-input").value = (q.acceptedAnswers || []).join(", ");
+      } else {
+        editorOptions = q.type === "tf" ? ["True", "False"] : [q.options[0] || "", q.options[1] || "", q.options[2] || "", q.options[3] || ""];
+        editorCorrectIndices = [...q.correct];
+        renderCreateOptionRows();
+      }
+
+      document.getElementById("edit-mode-badge").classList.remove("hidden");
+      document.getElementById("btn-save-q").textContent = "✓ Ruaj Ndryshimin";
+      document.getElementById("btn-cancel-edit").classList.remove("hidden");
+      renderSavedQuestionsList();
+    }
+
+    function deleteSavedQuestion(e, idx) {
+      e.stopPropagation();
+      customQuestions.splice(idx, 1);
+      if (editingIndex === idx) resetCreateForm();
+      renderSavedQuestionsList();
+    }
+
+    function resetCreateForm() {
+      editingIndex = -1;
+      document.getElementById("c-question-input").value = "";
+      document.getElementById("c-accepted-answers-input").value = "";
+      document.getElementById("c-type-select").value = "mcq";
+      document.getElementById("c-multi-select").value = "single";
+      handleCreateTypeChange();
+      document.getElementById("edit-mode-badge").classList.add("hidden");
+      document.getElementById("btn-save-q").textContent = "+ Shto Pyetjen";
+      document.getElementById("btn-cancel-edit").classList.add("hidden");
+      renderSavedQuestionsList();
+    }
+
+    function renderSavedQuestionsList() {
+      const box = document.getElementById("saved-questions-list");
+      if (customQuestions.length === 0) {
+        box.innerHTML = `<span style="color:var(--muted); font-size:0.9rem;">Nuk ka pyetje ende.</span>`;
+        return;
+      }
+      box.innerHTML = customQuestions.map((q, i) => {
+        const info = q.type === "type_answer" ? `Type Answer (${q.acceptedAnswers.length} përgjigje)` : `${q.options.length} opsione`;
+        return `
+          <div class="saved-q-item ${editingIndex === i ? "editing" : ""}" onclick="editSavedQuestion(${i})">
+            <div><strong>${i + 1}.</strong> ${escapeHtml(q.text)} <small style="color:var(--muted);">(${info})</small></div>
+            <button class="btn btn-ghost" style="padding:4px 10px; font-size:0.8rem;" onclick="deleteSavedQuestion(event, ${i})">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getCustomProjectTitle() {
+      const subText = document.getElementById("custom-subject-input").value.trim();
+      const topText = document.getElementById("custom-topic-input").value.trim();
+      const sym = markStyle === "check" ? "✓" : "✗";
+      return `${subText || (subjectMarked ? `Lënda ${sym}` : "Kuiz")} — ${topText || (topicMarked ? `Tema ${sym}` : "Personal")}`;
+    }
+
+    // VETËM SAVE (NUK SHKON TE HOME)
+    function saveProjectOnly() {
+      if (customQuestions.length === 0) {
+        alert("Shto të paktën një pyetje para se të bësh Save!");
+        return;
+      }
+      if (currentUser) {
+        const db = getUsersDB();
+        if (db[currentUser]) {
+          db[currentUser].projects.push({
+            id: Date.now(),
+            title: getCustomProjectTitle(),
+            secondsPerQ: parseInt(document.getElementById("c-seconds-select").value, 10),
+            questions: JSON.parse(JSON.stringify(customQuestions)),
+            savedAt: new Date().toLocaleDateString("sq-AL")
+          });
+          saveUsersDB(db);
+        }
+        document.getElementById("save-only-feedback").textContent = `✅ Projekti "${getCustomProjectTitle()}" u ruajt në llogarinë ${currentUser}!`;
+      } else {
+        document.getElementById("save-only-feedback").textContent = "✅ Projekti u ruajt në sesionin aktual (kyçu për ruajtje të përhershme).";
+      }
+      renderSavedProjects();
+    }
+
+    function renderSavedProjects() {
+      const info = document.getElementById("projects-info-text");
+      const box = document.getElementById("user-projects-list");
+      if (!currentUser) {
+        info.textContent = "Je në Guest — kyçu me llogari për t'i ruajtur projektet përgjithmonë.";
+        box.innerHTML = `<span style="color:var(--muted);">Nuk ka projekte të ruajtura në Guest.</span>`;
+        return;
+      }
+      const db = getUsersDB();
+      const projs = (db[currentUser] && db[currentUser].projects) || [];
+      info.textContent = `Projektet e ruajtura për ${currentUser}:`;
+      if (projs.length === 0) {
+        box.innerHTML = `<span style="color:var(--muted);">Nuk ke ruajtur projekte ende.</span>`;
+        return;
+      }
+      box.innerHTML = projs.map((p, idx) => `
+        <div class="saved-q-item" style="cursor:default;">
+          <div>
+            <strong>${escapeHtml(p.title)}</strong>
+            <div style="font-size:0.8rem; color:var(--muted);">${p.questions.length} pyetje • ${p.secondsPerQ}s</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-cyan" style="padding:6px 12px; font-size:0.82rem;" onclick="loadProjectToEditor(${idx})">Edito</button>
+            <button class="btn btn-green" style="padding:6px 12px; font-size:0.82rem;" onclick="playSavedProject(${idx})">▶ Luaj</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function loadProjectToEditor(idx) {
+      const proj = getUsersDB()[currentUser].projects[idx];
+      if (!proj) return;
+      customQuestions = JSON.parse(JSON.stringify(proj.questions));
+      document.getElementById("c-seconds-select").value = String(proj.secondsPerQ);
+      renderSavedQuestionsList();
+      switchHubTab("create");
+    }
+
+    function playSavedProject(idx) {
+      const proj = getUsersDB()[currentUser].projects[idx];
+      if (!proj) return;
+      startQuizSession(proj.title, proj.questions, proj.secondsPerQ, true);
+    }
+
+    function launchCustomCreatedQuiz() {
+      if (customQuestions.length === 0) return alert("Shto të paktën një pyetje!");
+      const secs = parseInt(document.getElementById("c-seconds-select").value, 10);
+      startQuizSession(getCustomProjectTitle(), customQuestions, secs, true);
+    }
+
+    function startSubjectQuiz() {
+      const grade = document.getElementById("select-grade").value;
+      const subject = document.getElementById("select-subject").value;
+      const count = parseInt(document.getElementById("select-q-count").value, 10);
+      const diff = document.getElementById("select-difficulty").value;
+      const secs = parseInt(document.getElementById("select-seconds-subject").value, 10);
+      const qs = buildRandomQuestions(grade, subject, diff, count);
+      startQuizSession(`${subject} • ${diff}`, qs, secs, true);
+    }
+
+    // HOST LIVE + REJOIN + KICK
+    function broadcastRejoinPolicy() {
+      allowRejoin = document.getElementById("rejoin-policy-select").value === "allow";
+      channel.postMessage({ type: "REJOIN_POLICY", code: roomCode, allowRejoin });
+    }
+
+    function renderHostPlayersList() {
+      const box = document.getElementById("host-players-list");
+      const list = Object.entries(roomPlayers);
+      if (list.length === 0) {
+        box.innerHTML = `<span style="color:var(--muted);">Nuk ka lojtarë të lidhur ende.</span>`;
+        return;
+      }
+      box.innerHTML = list.map(([pid, p]) => {
+        const isMe = pid === myPlayerId;
+        return `
+          <div class="saved-q-item" style="cursor:default;">
+            <div>
+              <span style="font-size:1.25rem; margin-right:6px;">${p.avatar}</span>
+              <strong>${escapeHtml(p.name)}</strong>
+              <small style="color:var(--muted);">(${p.score} pikë)</small>
+            </div>
+            ${isMe ? `<span style="font-size:0.78rem; color:#67e8f9; font-weight:700;">Host</span>` : `<button class="btn btn-red" style="padding:5px 10px; font-size:0.78rem;" onclick="kickPlayer('${pid}')">Kick</button>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function kickPlayer(targetId) {
+      if (roomPlayers[targetId]) roomPlayers[targetId].blocked = true;
+      renderHostPlayersList();
+      channel.postMessage({ type: "KICK_PLAYER", code: roomCode, targetId });
+    }
+
+    function joinRoomWithAvatar() {
+      const code = document.getElementById("join-code-field").value.trim();
+      const name = document.getElementById("join-name-field").value.trim();
+      if (code.length !== 6 || !name) return alert("Shkruaj kodin 6-shifror dhe emrin!");
+
+      if (roomPlayers[myPlayerId] && roomPlayers[myPlayerId].blocked) {
+        return alert("Je bërë Kick nga kjo dhomë.");
+      }
+      if (!allowRejoin && roomPlayers[myPlayerId]) {
+        return alert("Host-i ka zgjedhur 'Don't Allow Rejoin' për këtë dhomë.");
+      }
+
+      isHostRole = false;
+      roomCode = code;
+      document.getElementById("display-room-code").textContent = roomCode;
+      document.getElementById("live-room-code-text").textContent = roomCode;
+      document.getElementById("player-nickname").value = name;
+
+      const prevScore = (roomPlayers[myPlayerId] && allowRejoin) ? roomPlayers[myPlayerId].score : 0;
+      roomPlayers[myPlayerId] = { name, avatar: selectedAvatar, score: prevScore, blocked: false };
+      renderHostPlayersList();
+
+      channel.postMessage({
+        type: "PLAYER_JOIN",
+        code: roomCode,
+        playerId: myPlayerId,
+        name,
+        avatar: selectedAvatar,
+        score: prevScore
+      });
+      document.getElementById("join-feedback-msg").textContent = `U lidhe me ikonen ${selectedAvatar} si "${name}" në dhomën ${code}.`;
+    }
+
+    function hostStartLiveSession() {
+      isHostRole = true;
+      allowRejoin = document.getElementById("rejoin-policy-select").value === "allow";
+      if (customQuestions.length > 0) {
+        startQuizSession(getCustomProjectTitle(), customQuestions, parseInt(document.getElementById("c-seconds-select").value, 10), true);
+      } else {
+        startSubjectQuiz();
+      }
+    }
+
+    channel.onmessage = (e) => {
+      const msg = e.data;
+      if (msg.code !== roomCode) return;
+
+      if (msg.type === "REJOIN_POLICY") {
+        allowRejoin = msg.allowRejoin;
+      }
+      if (msg.type === "PLAYER_JOIN") {
+        if (!allowRejoin && roomPlayers[msg.playerId]) return;
+        roomPlayers[msg.playerId] = { name: msg.name, avatar: msg.avatar, score: msg.score || 0, blocked: false };
+        renderHostPlayersList();
+      }
+      if (msg.type === "UPDATE_AVATAR") {
+        if (roomPlayers[msg.playerId]) {
+          roomPlayers[msg.playerId].avatar = msg.avatar;
+          renderHostPlayersList();
+        }
+      }
+      if (msg.type === "KICK_PLAYER" && msg.targetId === myPlayerId) {
+        alert("Je hequr (Kick) nga dhoma prej Host-it.");
+        openHubScreen();
+      }
+      if (msg.type === "SCORE_SYNC") {
+        if (roomPlayers[msg.playerId]) {
+          roomPlayers[msg.playerId].score = msg.score;
+          roomPlayers[msg.playerId].avatar = msg.avatar;
+        }
+      }
+      if (msg.type === "BROADCAST_QUIZ") {
+        startQuizSession(msg.title, msg.questions, msg.secondsPerQ, false);
+      }
+      if (msg.type === "NETWORK_DROP") {
+        triggerDisconnectPauseUI();
+      }
+      if (msg.type === "HOST_RESUME") {
+        resumeFromDisconnectUI();
+      }
+    };
+
+    // PAUZA 30s KUR BIE WI-FI + RESUME VETËM NGA HOSTI
+    function simulateNetworkDrop() {
+      if (isPausedForDisconnect) return;
+      channel.postMessage({ type: "NETWORK_DROP", code: roomCode });
+      triggerDisconnectPauseUI();
+    }
+
+    function triggerDisconnectPauseUI() {
+      isPausedForDisconnect = true;
+      clearInterval(timerHandle);
+      clearInterval(pauseTimerHandle);
+
+      // Mbyll pyetjen/përgjigjet për të pritur 30 sekonda
+      document.querySelectorAll(".answer-tile").forEach(t => t.classList.add("dimmed"));
+      document.getElementById("type-answer-input").disabled = true;
+      document.getElementById("btn-submit-typed").disabled = true;
+      document.getElementById("btn-confirm-multi").classList.add("hidden");
+
+      const banner = document.getElementById("disconnect-pause-banner");
+      banner.classList.remove("hidden");
+
+      // Vetëm Host-i ka butonin Resume pa pritur 30s
+      document.getElementById("btn-host-resume").classList.toggle("hidden", !isHostRole);
+
+      pauseSecondsLeft = 30;
+      document.getElementById("pause-countdown-sec").textContent = pauseSecondsLeft;
+
+      pauseTimerHandle = setInterval(() => {
+        pauseSecondsLeft--;
+        document.getElementById("pause-countdown-sec").textContent = pauseSecondsLeft;
+        if (pauseSecondsLeft <= 0) {
+          resumeFromDisconnectUI();
+        }
+      }, 1000);
+    }
+
+    function hostResumeWithoutWaiting() {
+      if (!isHostRole) return;
+      channel.postMessage({ type: "HOST_RESUME", code: roomCode });
+      resumeFromDisconnectUI();
+    }
+
+    function resumeFromDisconnectUI() {
+      clearInterval(pauseTimerHandle);
+      isPausedForDisconnect = false;
+      document.getElementById("disconnect-pause-banner").classList.add("hidden");
+
+      if (!questionLocked) {
+        document.querySelectorAll(".answer-tile").forEach(t => t.classList.remove("dimmed"));
+        document.getElementById("type-answer-input").disabled = false;
+        document.getElementById("btn-submit-typed").disabled = false;
+
+        const q = activeQuiz.questions[qPointer];
+        const isMulti = q && q.allowMultiple && q.correct.length > 1;
+        document.getElementById("btn-confirm-multi").classList.toggle("hidden", !isMulti);
+
+        timerHandle = setInterval(() => {
+          timeRemaining -= 0.2;
+          if (timeRemaining <= 0) {
+            timeRemaining = 0;
+            clearInterval(timerHandle);
+            evaluateSubmission([]);
+          }
+          updateGameTimerUI();
+        }, 200);
+      }
+    }
+
+    // LOJA
+    function startQuizSession(title, questions, secondsPerQ, broadcast) {
+      activeQuiz = { title, questions, secondsPerQ };
+      qPointer = 0;
+      totalScore = 0;
+
+      const myNick = document.getElementById("player-nickname").value.trim() || currentUser || "Ylli";
+      roomPlayers[myPlayerId] = { name: myNick, avatar: selectedAvatar, score: 0, blocked: false };
+
+      if (broadcast) {
+        channel.postMessage({ type: "BROADCAST_QUIZ", code: roomCode, title, questions, secondsPerQ });
+      }
+      showScreen("screen-game");
+      renderActiveQuestion();
+    }
+
+    function renderActiveQuestion() {
+      questionLocked = false;
+      selectedMultiIndices = [];
+      clearInterval(timerHandle);
+      clearInterval(pauseTimerHandle);
+      isPausedForDisconnect = false;
+
+      document.getElementById("disconnect-pause-banner").classList.add("hidden");
+      document.getElementById("post-question-standings").classList.add("hidden");
+
+      const q = activeQuiz.questions[qPointer];
+      timeRemaining = activeQuiz.secondsPerQ;
+
+      document.getElementById("game-title-label").textContent = activeQuiz.title;
+      document.getElementById("game-progress-label").textContent = `Pyetja ${qPointer + 1} / ${activeQuiz.questions.length}`;
+      document.getElementById("game-score-label").textContent = `Pikët: ${totalScore}`;
+      document.getElementById("game-q-text").textContent = q.text;
+      document.getElementById("game-result-banner").textContent = "";
+      document.getElementById("btn-next-question").classList.add("hidden");
+
+      const grid = document.getElementById("game-answers-grid");
+      const typeBox = document.getElementById("game-type-answer-box");
+      const multiHint = document.getElementById("game-multi-hint");
+      const confirmMultiBtn = document.getElementById("btn-confirm-multi");
+
+      if (q.type === "type_answer") {
+        grid.innerHTML = "";
+        grid.classList.add("hidden");
+        multiHint.classList.add("hidden");
+        confirmMultiBtn.classList.add("hidden");
+        typeBox.classList.remove("hidden");
+        const inp = document.getElementById("type-answer-input");
+        inp.value = "";
+        inp.disabled = false;
+        document.getElementById("btn-submit-typed").disabled = false;
+      } else {
+        typeBox.classList.add("hidden");
+        grid.classList.remove("hidden");
+        const isMulti = q.allowMultiple && q.correct.length > 1;
+        multiHint.classList.toggle("hidden", !isMulti);
+        confirmMultiBtn.classList.toggle("hidden", !isMulti);
+
+        grid.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className = `answer-tile c${idx % 4}`;
+          btn.textContent = opt;
+          btn.onclick = () => handleAnswerClick(idx, btn, isMulti);
+          grid.appendChild(btn);
+        });
+      }
+
+      updateGameTimerUI();
+      timerHandle = setInterval(() => {
+        timeRemaining -= 0.2;
+        if (timeRemaining <= 0) {
+          timeRemaining = 0;
+          clearInterval(timerHandle);
+          evaluateSubmission([]);
+        }
+        updateGameTimerUI();
+      }, 200);
+    }
+
+    function updateGameTimerUI() {
+      document.getElementById("game-timer-label").textContent = Math.ceil(timeRemaining) + "s";
+      document.getElementById("game-timer-bar").style.width = `${(timeRemaining / activeQuiz.secondsPerQ) * 100}%`;
+    }
+
+    function handleAnswerClick(idx, btn, isMulti) {
+      if (questionLocked || isPausedForDisconnect) return;
+      if (!isMulti) {
+        evaluateSubmission([idx]);
+      } else {
+        if (selectedMultiIndices.includes(idx)) {
+          selectedMultiIndices = selectedMultiIndices.filter(i => i !== idx);
+          btn.classList.remove("selected");
+        } else {
+          selectedMultiIndices.push(idx);
+          btn.classList.add("selected");
+        }
+      }
+    }
+
+    function confirmMultiAnswer() {
+      if (questionLocked || isPausedForDisconnect || selectedMultiIndices.length === 0) return;
+      evaluateSubmission(selectedMultiIndices);
+    }
+
+    function submitTypedAnswer() {
+      if (questionLocked || isPausedForDisconnect) return;
+      const val = document.getElementById("type-answer-input").value.trim();
+      if (!val) return alert("Shkruaj përgjigjen!");
+      evaluateSubmission([val], true);
+    }
+
+    function evaluateSubmission(chosen, isTyped = false) {
+      if (questionLocked) return;
+      questionLocked = true;
+      clearInterval(timerHandle);
+      document.getElementById("btn-confirm-multi").classList.add("hidden");
+      document.getElementById("type-answer-input").disabled = true;
+      document.getElementById("btn-submit-typed").disabled = true;
+
+      const q = activeQuiz.questions[qPointer];
+      let isExact = false;
+      let rightLabel = "";
+
+      if (q.type === "type_answer") {
+        const accepted = q.acceptedAnswers || [];
+        rightLabel = accepted.join(" / ");
+        const userAns = (chosen[0] || "").toLowerCase();
+        isExact = accepted.some(a => a.toLowerCase() === userAns);
+      } else {
+        document.querySelectorAll(".answer-tile").forEach((tile, i) => {
+          tile.classList.add("dimmed");
+          if (q.correct.includes(i)) tile.classList.add("correct-outline");
+        });
+        isExact = chosen.length > 0 && [...chosen].sort().join(",") === [...q.correct].sort().join(",");
+        rightLabel = q.correct.map(i => q.options[i]).join(", ");
+      }
+
+      const banner = document.getElementById("game-result-banner");
+      if (isExact) {
+        const earned = 500 + Math.round((timeRemaining / activeQuiz.secondsPerQ) * 500);
+        totalScore += earned;
+        banner.innerHTML = `<span style="color:#4ade80;">Saktë! +${earned} pikë</span>`;
+      } else {
+        banner.innerHTML = `<span style="color:#fda4af;">Gabim / Koha mbaroi! E saktë: ${escapeHtml(rightLabel)}</span>`;
+      }
+
+      document.getElementById("game-score-label").textContent = `Pikët: ${totalScore}`;
+      if (roomPlayers[myPlayerId]) {
+        roomPlayers[myPlayerId].score = totalScore;
+        roomPlayers[myPlayerId].avatar = selectedAvatar;
+      }
+
+      channel.postMessage({
+        type: "SCORE_SYNC",
+        code: roomCode,
+        playerId: myPlayerId,
+        score: totalScore,
+        avatar: selectedAvatar
+      });
+
+      renderStandingsTable("standings-tbody");
+      document.getElementById("post-question-standings").classList.remove("hidden");
+
+      const nextBtn = document.getElementById("btn-next-question");
+      nextBtn.textContent = qPointer + 1 < activeQuiz.questions.length ? "Pyetja tjetër →" : "Shiko Podiumin 🏆";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function renderStandingsTable(tbodyId) {
+      const sorted = Object.values(roomPlayers).filter(p => !p.blocked).sort((a, b) => b.score - a.score);
+      document.getElementById(tbodyId).innerHTML = sorted.map((p, idx) => {
+        const rank = idx + 1;
+        const cls = rank === 1 ? "r1" : rank === 2 ? "r2" : rank === 3 ? "r3" : "";
+        return `
+          <tr>
+            <td><span class="rank-badge ${cls}">#${rank}</span></td>
+            <td style="font-size:1.2rem;">${p.avatar}</td>
+            <td><strong>${escapeHtml(p.name)}</strong></td>
+            <td style="color:#67e8f9; font-weight:800;">${p.score} pikë</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function advanceQuestion() {
+      qPointer++;
+      if (qPointer < activeQuiz.questions.length) {
+        renderActiveQuestion();
+      } else {
+        showPodiumScreen();
+      }
+    }
+
+    // PODIUMI QË QËNDRON 6-7 SEKONDA
+    function showPodiumScreen() {
+      clearInterval(timerHandle);
+      clearInterval(pauseTimerHandle);
+      showScreen("screen-end");
+
+      document.getElementById("end-summary").textContent = `${activeQuiz.title} • Kodi: ${roomCode}`;
+      document.getElementById("end-final-score").textContent = `${totalScore} Pikë`;
+
+      const sorted = Object.values(roomPlayers).filter(p => !p.blocked).sort((a, b) => b.score - a.score);
+      const p1 = sorted[0] || { name: "-", avatar: "👑", score: 0 };
+      const p2 = sorted[1] || { name: "-", avatar: "🥈", score: 0 };
+      const p3 = sorted[2] || { name: "-", avatar: "🥉", score: 0 };
+
+      document.getElementById("podium-stage").innerHTML = `
+        <div class="podium-step step-2">
+          <div style="font-size:1.4rem;">${p2.avatar}</div>
+          <div style="font-size:0.85rem;">${escapeHtml(p2.name)}</div>
+          <small>${p2.score} pikë</small>
+          <div style="font-size:0.75rem; opacity:0.8;">#2</div>
+        </div>
+        <div class="podium-step step-1">
+          <div style="font-size:1.7rem;">👑 ${p1.avatar}</div>
+          <div>${escapeHtml(p1.name)}</div>
+          <small>${p1.score} pikë</small>
+          <div style="font-size:0.8rem; opacity:0.85;">#1</div>
+        </div>
+        <div class="podium-step step-3">
+          <div style="font-size:1.3rem;">${p3.avatar}</div>
+          <div style="font-size:0.82rem;">${escapeHtml(p3.name)}</div>
+          <small>${p3.score} pikë</small>
+          <div style="font-size:0.75rem; opacity:0.8;">#3</div>
+        </div>
+      `;
+
+      renderStandingsTable("final-standings-tbody");
+
+      podiumSecondsLeft = 7;
+      document.getElementById("podium-timer-sec").textContent = podiumSecondsLeft;
+      clearInterval(podiumTimerHandle);
+      podiumTimerHandle = setInterval(() => {
+        podiumSecondsLeft--;
+        document.getElementById("podium-timer-sec").textContent = podiumSecondsLeft;
+        if (podiumSecondsLeft <= 0) {
+          clearInterval(podiumTimerHandle);
+          openHubScreen();
+        }
+      }, 1000);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
